@@ -53,7 +53,7 @@ export default function Projects() {
         {filtered.map((project) => (
           <article
             key={project.id}
-            className="group flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:border-emerald-500/40 hover:shadow-md dark:border-slate-800 dark:bg-slate-900/70"
+            className="card-surface group flex flex-col justify-between p-6 hover:-translate-y-1"
           >
             <div>
               <div className="flex items-start justify-between gap-3">

@@ -4,7 +4,7 @@ export const PROFILE = {
   role: 'AI/ML Engineer & Full-Stack Developer',
   tagline:
     'Building intelligent LLM/RAG systems, high-throughput FastAPI backends, and clean React interfaces.',
-  badge: "IIT Patna '28 · Amazon ML Summer School '26",
+  badge: "IIT Patna '28 · Open to Software & AI/ML Roles",
   location: 'Patna, India',
   email: 'aniketkumar8314@gmail.com',
   avatar: './images/profile.jpg',

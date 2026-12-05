@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
 import {
-  Activity,
   Code2,
   ExternalLink,
   RefreshCw,
@@ -23,9 +22,10 @@ const FALLBACK_LC = {
   easySolved: 206,
   mediumSolved: 297,
   hardSolved: 30,
+  ranking: null,
   contestRating: 1878,
   contestAttend: 22,
-  recentAccepted: [],
+  contestTopPct: null,
   live: false,
 }
 
@@ -39,7 +39,6 @@ export default function LiveCodingStats() {
     const cfHandle = PROFILE.handles.codeforces
     const lcHandle = PROFILE.handles.leetcode
 
-    // 1. Codeforces official public API (CORS-enabled)
     const cfPromise = (async () => {
       try {
         const [infoRes, ratingRes, statusRes] = await Promise.all([
@@ -84,7 +83,6 @@ export default function LiveCodingStats() {
       }
     })()
 
-    // 2. LeetCode public proxy APIs with graceful fallback
     const lcPromise = (async () => {
       try {
         const [statsRes, contestRes] = await Promise.allSettled([
@@ -99,30 +97,13 @@ export default function LiveCodingStats() {
           const data = await statsRes.value.json()
           if (typeof data.totalSolved === 'number') {
             anyLive = true
-            const seen = new Set()
-            const recentAccepted = []
-            for (const sub of data.recentSubmissions || []) {
-              if (
-                sub.statusDisplay === 'Accepted' &&
-                sub.titleSlug &&
-                !seen.has(sub.titleSlug)
-              ) {
-                seen.add(sub.titleSlug)
-                recentAccepted.push({
-                  title: sub.title,
-                  slug: sub.titleSlug,
-                  lang: sub.lang,
-                })
-                if (recentAccepted.length >= 4) break
-              }
-            }
             next = {
               ...next,
               totalSolved: data.totalSolved,
               easySolved: data.easySolved ?? next.easySolved,
               mediumSolved: data.mediumSolved ?? next.mediumSolved,
               hardSolved: data.hardSolved ?? next.hardSolved,
-              recentAccepted,
+              ranking: data.ranking ?? next.ranking,
             }
           }
         }
@@ -133,6 +114,10 @@ export default function LiveCodingStats() {
             anyLive = true
             next.contestRating = Math.round(cData.contestRating)
             next.contestAttend = cData.contestAttend ?? next.contestAttend
+            next.contestTopPct =
+              typeof cData.contestTopPercentage === 'number'
+                ? cData.contestTopPercentage
+                : null
           }
         }
 
@@ -163,7 +148,7 @@ export default function LiveCodingStats() {
             Competitive Programming
           </p>
           <h2 className="mt-1 text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
-            Live Ratings &amp; Questions
+            Live Ratings &amp; Problem Counts
           </h2>
         </div>
 
@@ -171,7 +156,7 @@ export default function LiveCodingStats() {
           type="button"
           onClick={fetchStats}
           disabled={loading}
-          className="inline-flex w-fit items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 transition hover:border-emerald-500/50 hover:text-emerald-600 disabled:opacity-60 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200"
+          className="inline-flex w-fit items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-xs transition hover:border-emerald-500/50 hover:text-emerald-600 disabled:opacity-60 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200"
         >
           <RefreshCw
             className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`}
@@ -182,206 +167,206 @@ export default function LiveCodingStats() {
 
       <div className="mt-10 grid gap-6 lg:grid-cols-2">
         {/* Codeforces Card */}
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900/70">
-          <div className="flex items-center justify-between gap-3">
-            <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-cyan-500/10 text-cyan-600 dark:text-cyan-400">
-                <Terminal className="h-5 w-5" />
-              </div>
-              <div>
-                <div className="flex items-center gap-2">
-                  <h3 className="font-bold text-slate-900 dark:text-white">
-                    Codeforces
-                  </h3>
-                  <StatusBadge live={cf.live} />
+        <div className="card-surface flex flex-col justify-between p-6">
+          <div>
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-cyan-500/10 text-cyan-600 dark:text-cyan-400">
+                  <Terminal className="h-5 w-5" />
                 </div>
-                <a
-                  href={PROFILE.links.codeforces}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-1 font-mono text-xs text-slate-500 hover:text-emerald-500 dark:text-slate-400"
-                >
-                  @{PROFILE.handles.codeforces}
-                  <ExternalLink className="h-3 w-3" />
-                </a>
+                <div>
+                  <div className="flex items-center gap-2">
+                    <h3 className="font-bold text-slate-900 dark:text-white">
+                      Codeforces
+                    </h3>
+                    <StatusBadge live={cf.live} />
+                  </div>
+                  <a
+                    href={PROFILE.links.codeforces}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1 font-mono text-xs text-slate-500 hover:text-emerald-500 dark:text-slate-400"
+                  >
+                    @{PROFILE.handles.codeforces}
+                    <ExternalLink className="h-3 w-3" />
+                  </a>
+                </div>
+              </div>
+
+              <div className="text-right">
+                <p className="font-mono text-2xl font-extrabold text-slate-900 dark:text-white">
+                  {cf.rating}
+                </p>
+                <p className="font-mono text-[11px] capitalize text-emerald-600 dark:text-emerald-400">
+                  {cf.rank} · max {cf.maxRating}
+                </p>
               </div>
             </div>
 
-            <div className="text-right">
-              <p className="font-mono text-2xl font-extrabold text-slate-900 dark:text-white">
-                {cf.rating}
-              </p>
-              <p className="font-mono text-[11px] capitalize text-emerald-600 dark:text-emerald-400">
-                {cf.rank} · max {cf.maxRating}
-              </p>
-            </div>
-          </div>
-
-          <div className="mt-5 grid grid-cols-2 gap-3">
-            <div className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-3 dark:border-slate-800 dark:bg-slate-950/60">
-              <p className="text-xs text-slate-500 dark:text-slate-400">
-                Problems Solved
-              </p>
-              <p className="mt-0.5 font-mono text-lg font-bold text-slate-900 dark:text-white">
-                {cf.solvedCount !== null ? cf.solvedCount : '—'}
-              </p>
-            </div>
-            <div className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-3 dark:border-slate-800 dark:bg-slate-950/60">
-              <p className="text-xs text-slate-500 dark:text-slate-400">
-                Rating Trend
-              </p>
-              <div className="mt-1">
-                <RatingSparkline contests={cf.contests} />
+            <div className="mt-5 grid grid-cols-2 gap-3">
+              <div className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-3.5 dark:border-slate-800 dark:bg-slate-950/60">
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  Questions Solved
+                </p>
+                <p className="mt-0.5 font-mono text-xl font-bold text-slate-900 dark:text-white">
+                  {cf.solvedCount !== null ? cf.solvedCount : '—'}
+                </p>
+              </div>
+              <div className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-3.5 dark:border-slate-800 dark:bg-slate-950/60">
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  Rating Trend
+                </p>
+                <div className="mt-1">
+                  <RatingSparkline contests={cf.contests} />
+                </div>
               </div>
             </div>
-          </div>
 
-          <div className="mt-5">
-            <p className="mb-2.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              <TrendingUp className="h-3.5 w-3.5 text-emerald-500" />
-              Recent Rating Changes
-            </p>
-            {recentCf.length > 0 ? (
-              <ul className="space-y-2">
-                {recentCf.map((c) => {
-                  const delta = c.newRating - c.oldRating
-                  const positive = delta >= 0
-                  return (
-                    <li
-                      key={c.contestId}
-                      className="flex items-center justify-between gap-3 rounded-xl border border-slate-100 bg-slate-50/60 px-3 py-2 text-xs dark:border-slate-800 dark:bg-slate-950/50"
-                    >
-                      <div className="min-w-0">
-                        <p className="truncate font-medium text-slate-800 dark:text-slate-200">
-                          {c.contestName}
-                        </p>
-                        <p className="font-mono text-[11px] text-slate-500 dark:text-slate-400">
-                          Rank #{c.rank} · {c.oldRating} → {c.newRating}
-                        </p>
-                      </div>
-                      <span
-                        className={`shrink-0 rounded-md px-2 py-0.5 font-mono text-xs font-semibold ${
-                          positive
-                            ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
-                            : 'bg-rose-500/15 text-rose-600 dark:text-rose-400'
-                        }`}
+            <div className="mt-5">
+              <p className="mb-2.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                <TrendingUp className="h-3.5 w-3.5 text-emerald-500" />
+                Recent Rating Changes
+              </p>
+              {recentCf.length > 0 ? (
+                <ul className="space-y-2">
+                  {recentCf.map((c) => {
+                    const delta = c.newRating - c.oldRating
+                    const positive = delta >= 0
+                    return (
+                      <li
+                        key={c.contestId}
+                        className="flex items-center justify-between gap-3 rounded-xl border border-slate-100 bg-slate-50/60 px-3 py-2 text-xs dark:border-slate-800 dark:bg-slate-950/50"
                       >
-                        {positive ? `+${delta}` : delta}
-                      </span>
-                    </li>
-                  )
-                })}
-              </ul>
-            ) : (
-              <p className="text-xs text-slate-500 dark:text-slate-400">
-                Loading recent Codeforces contests...
-              </p>
-            )}
+                        <div className="min-w-0">
+                          <p className="truncate font-medium text-slate-800 dark:text-slate-200">
+                            {c.contestName}
+                          </p>
+                          <p className="font-mono text-[11px] text-slate-500 dark:text-slate-400">
+                            Rank #{c.rank} · {c.oldRating} → {c.newRating}
+                          </p>
+                        </div>
+                        <span
+                          className={`shrink-0 rounded-md px-2 py-0.5 font-mono text-xs font-semibold ${
+                            positive
+                              ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
+                              : 'bg-rose-500/15 text-rose-600 dark:text-rose-400'
+                          }`}
+                        >
+                          {positive ? `+${delta}` : delta}
+                        </span>
+                      </li>
+                    )
+                  })}
+                </ul>
+              ) : (
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  Loading recent Codeforces contests...
+                </p>
+              )}
+            </div>
           </div>
         </div>
 
         {/* LeetCode Card */}
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900/70">
-          <div className="flex items-center justify-between gap-3">
-            <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400">
-                <Code2 className="h-5 w-5" />
-              </div>
-              <div>
-                <div className="flex items-center gap-2">
-                  <h3 className="font-bold text-slate-900 dark:text-white">
-                    LeetCode
-                  </h3>
-                  <StatusBadge live={lc.live} />
+        <div className="card-surface flex flex-col justify-between p-6">
+          <div>
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400">
+                  <Code2 className="h-5 w-5" />
                 </div>
-                <a
-                  href={PROFILE.links.leetcode}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-1 font-mono text-xs text-slate-500 hover:text-emerald-500 dark:text-slate-400"
-                >
-                  @{PROFILE.handles.leetcode}
-                  <ExternalLink className="h-3 w-3" />
-                </a>
+                <div>
+                  <div className="flex items-center gap-2">
+                    <h3 className="font-bold text-slate-900 dark:text-white">
+                      LeetCode
+                    </h3>
+                    <StatusBadge live={lc.live} />
+                  </div>
+                  <a
+                    href={PROFILE.links.leetcode}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1 font-mono text-xs text-slate-500 hover:text-emerald-500 dark:text-slate-400"
+                  >
+                    @{PROFILE.handles.leetcode}
+                    <ExternalLink className="h-3 w-3" />
+                  </a>
+                </div>
+              </div>
+
+              <div className="text-right">
+                <p className="font-mono text-2xl font-extrabold text-slate-900 dark:text-white">
+                  {lc.contestRating}
+                </p>
+                <p className="font-mono text-[11px] text-amber-600 dark:text-amber-400">
+                  {lc.contestAttend} contests
+                  {lc.contestTopPct ? ` · Top ${lc.contestTopPct.toFixed(1)}%` : ''}
+                </p>
               </div>
             </div>
 
-            <div className="text-right">
-              <p className="font-mono text-2xl font-extrabold text-slate-900 dark:text-white">
-                {lc.contestRating}
+            <div className="mt-5 grid grid-cols-2 gap-3">
+              <div className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-3.5 dark:border-slate-800 dark:bg-slate-950/60">
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  Questions Solved
+                </p>
+                <p className="mt-0.5 font-mono text-xl font-bold text-slate-900 dark:text-white">
+                  {lc.totalSolved}
+                </p>
+              </div>
+              <div className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-3.5 dark:border-slate-800 dark:bg-slate-950/60">
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  Global Ranking
+                </p>
+                <p className="mt-0.5 font-mono text-xl font-bold text-slate-900 dark:text-white">
+                  {lc.ranking ? `#${lc.ranking.toLocaleString()}` : 'Top 5%'}
+                </p>
+              </div>
+            </div>
+
+            <div className="mt-5 rounded-xl border border-slate-200/80 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-950/60">
+              <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                Difficulty Breakdown
               </p>
-              <p className="font-mono text-[11px] text-amber-600 dark:text-amber-400">
-                {lc.contestAttend} contests
-              </p>
+
+              <div className="grid grid-cols-3 gap-2.5 text-center font-mono text-xs">
+                <div className="rounded-lg border border-emerald-500/20 bg-emerald-500/10 px-2 py-2.5 text-emerald-700 dark:text-emerald-400">
+                  <span className="block text-base font-bold">
+                    {lc.easySolved}
+                  </span>
+                  <span className="text-[10px] uppercase tracking-wide">
+                    Easy
+                  </span>
+                </div>
+                <div className="rounded-lg border border-amber-500/20 bg-amber-500/10 px-2 py-2.5 text-amber-700 dark:text-amber-400">
+                  <span className="block text-base font-bold">
+                    {lc.mediumSolved}
+                  </span>
+                  <span className="text-[10px] uppercase tracking-wide">
+                    Medium
+                  </span>
+                </div>
+                <div className="rounded-lg border border-rose-500/20 bg-rose-500/10 px-2 py-2.5 text-rose-700 dark:text-rose-400">
+                  <span className="block text-base font-bold">
+                    {lc.hardSolved}
+                  </span>
+                  <span className="text-[10px] uppercase tracking-wide">
+                    Hard
+                  </span>
+                </div>
+              </div>
             </div>
           </div>
 
-          <div className="mt-5 rounded-xl border border-slate-200/80 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-950/60">
-            <div className="flex items-baseline justify-between">
-              <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
-                Total Solved
-              </span>
-              <span className="font-mono text-xl font-bold text-slate-900 dark:text-white">
-                {lc.totalSolved}
-              </span>
-            </div>
-
-            <div className="mt-3 grid grid-cols-3 gap-2 text-center font-mono text-xs">
-              <div className="rounded-lg bg-emerald-500/10 px-2 py-1.5 text-emerald-700 dark:text-emerald-400">
-                <span className="block font-bold">{lc.easySolved}</span>
-                <span className="text-[10px] uppercase">Easy</span>
-              </div>
-              <div className="rounded-lg bg-amber-500/10 px-2 py-1.5 text-amber-700 dark:text-amber-400">
-                <span className="block font-bold">{lc.mediumSolved}</span>
-                <span className="text-[10px] uppercase">Medium</span>
-              </div>
-              <div className="rounded-lg bg-rose-500/10 px-2 py-1.5 text-rose-700 dark:text-rose-400">
-                <span className="block font-bold">{lc.hardSolved}</span>
-                <span className="text-[10px] uppercase">Hard</span>
-              </div>
-            </div>
-          </div>
-
-          <div className="mt-5">
-            <p className="mb-2.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              <Activity className="h-3.5 w-3.5 text-amber-500" />
-              Recent Accepted Questions
-            </p>
-            {lc.recentAccepted.length > 0 ? (
-              <ul className="space-y-2">
-                {lc.recentAccepted.map((q) => (
-                  <li key={q.slug}>
-                    <a
-                      href={`https://leetcode.com/problems/${q.slug}/`}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="flex items-center justify-between gap-3 rounded-xl border border-slate-100 bg-slate-50/60 px-3 py-2 text-xs transition hover:border-emerald-500/40 dark:border-slate-800 dark:bg-slate-950/50"
-                    >
-                      <span className="truncate font-medium text-slate-800 dark:text-slate-200">
-                        {q.title}
-                      </span>
-                      <span className="shrink-0 rounded-md bg-slate-200/70 px-2 py-0.5 font-mono text-[10px] uppercase text-slate-700 dark:bg-slate-800 dark:text-slate-300">
-                        {q.lang || 'AC'}
-                      </span>
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="text-xs text-slate-500 dark:text-slate-400">
-                View full submission history on{' '}
-                <a
-                  href={PROFILE.links.leetcode}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="font-medium text-emerald-600 underline dark:text-emerald-400"
-                >
-                  LeetCode
-                </a>
-                .
-              </p>
-            )}
-          </div>
+          <a
+            href={PROFILE.links.leetcode}
+            target="_blank"
+            rel="noreferrer"
+            className="mt-5 inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-xs font-semibold text-slate-700 transition hover:border-amber-500/50 hover:text-amber-600 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-300 dark:hover:text-amber-400"
+          >
+            View LeetCode Profile
+            <ExternalLink className="h-3.5 w-3.5" />
+          </a>
         </div>
       </div>
     </section>
