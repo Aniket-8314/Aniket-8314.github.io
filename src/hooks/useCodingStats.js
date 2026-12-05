@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useState } from 'react'
 import { PROFILE } from '../data/portfolio'
 
+const CACHE_KEY = 'aniket_coding_stats_v1'
+const CACHE_TTL_MS = 10 * 60 * 1000 // 10 minutes
+
 export const FALLBACK_CF = {
   rating: 1253,
   maxRating: 1253,
@@ -31,17 +34,58 @@ export const FALLBACK_GH = {
   live: false,
 }
 
-export function useCodingStats() {
-  const [cf, setCf] = useState(FALLBACK_CF)
-  const [lc, setLc] = useState(FALLBACK_LC)
-  const [gh, setGh] = useState(FALLBACK_GH)
-  const [loading, setLoading] = useState(true)
+function readCache() {
+  try {
+    const raw = localStorage.getItem(CACHE_KEY)
+    if (!raw) return null
+    const parsed = JSON.parse(raw)
+    if (!parsed?.timestamp || Date.now() - parsed.timestamp > CACHE_TTL_MS) {
+      return null
+    }
+    return parsed
+  } catch {
+    return null
+  }
+}
 
-  const refresh = useCallback(async () => {
+function writeCache(cf, lc, gh) {
+  try {
+    localStorage.setItem(
+      CACHE_KEY,
+      JSON.stringify({ timestamp: Date.now(), cf, lc, gh })
+    )
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
+export function useCodingStats() {
+  const cached = readCache()
+  const [cf, setCf] = useState(() => cached?.cf ?? FALLBACK_CF)
+  const [lc, setLc] = useState(() => cached?.lc ?? FALLBACK_LC)
+  const [gh, setGh] = useState(() => cached?.gh ?? FALLBACK_GH)
+  const [loading, setLoading] = useState(() => !cached)
+
+  const fetchAll = useCallback(async (force = false) => {
+    if (!force) {
+      const hit = readCache()
+      if (hit) {
+        setCf(hit.cf)
+        setLc(hit.lc)
+        setGh(hit.gh)
+        setLoading(false)
+        return
+      }
+    }
+
     setLoading(true)
     const cfHandle = PROFILE.handles.codeforces
     const lcHandle = PROFILE.handles.leetcode
     const ghHandle = PROFILE.handles.github
+
+    let nextCf = FALLBACK_CF
+    let nextLc = FALLBACK_LC
+    let nextGh = FALLBACK_GH
 
     const cfPromise = (async () => {
       try {
@@ -78,7 +122,7 @@ export function useCodingStats() {
         }
 
         if (user) {
-          setCf({
+          nextCf = {
             rating: user.rating ?? FALLBACK_CF.rating,
             maxRating: user.maxRating ?? FALLBACK_CF.maxRating,
             rank: user.rank ?? FALLBACK_CF.rank,
@@ -87,7 +131,8 @@ export function useCodingStats() {
             lastDelta,
             contests,
             live: true,
-          })
+          }
+          setCf(nextCf)
         }
       } catch {
         // Keep fallback values
@@ -139,7 +184,8 @@ export function useCodingStats() {
           }
         }
 
-        setLc({ ...next, live: anyLive })
+        nextLc = { ...next, live: anyLive }
+        setLc(nextLc)
       } catch {
         // Keep fallback values
       }
@@ -151,11 +197,12 @@ export function useCodingStats() {
         if (!res.ok) return
         const data = await res.json()
         if (typeof data.public_repos === 'number') {
-          setGh({
+          nextGh = {
             publicRepos: data.public_repos,
             followers: data.followers ?? null,
             live: true,
-          })
+          }
+          setGh(nextGh)
         }
       } catch {
         // Keep fallback values
@@ -163,12 +210,15 @@ export function useCodingStats() {
     })()
 
     await Promise.allSettled([cfPromise, lcPromise, ghPromise])
+    writeCache(nextCf, nextLc, nextGh)
     setLoading(false)
   }, [])
 
   useEffect(() => {
-    refresh()
-  }, [refresh])
+    fetchAll(false)
+  }, [fetchAll])
+
+  const refresh = useCallback(() => fetchAll(true), [fetchAll])
 
   return { cf, lc, gh, loading, refresh }
 }

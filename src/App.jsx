@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { Suspense, lazy, useEffect, useState } from 'react'
 import Navbar from './components/Navbar'
 import Hero from './components/Hero'
 import Projects from './components/Projects'
@@ -7,9 +7,10 @@ import Skills from './components/Skills'
 import Background from './components/Background'
 import Contact from './components/Contact'
 import Reveal from './components/Reveal'
-import CommandPalette from './components/CommandPalette'
 import { PROFILE } from './data/portfolio'
 import { useCodingStats } from './hooks/useCodingStats'
+
+const CommandPalette = lazy(() => import('./components/CommandPalette'))
 
 export default function App() {
   const { cf, lc, gh, loading, refresh } = useCodingStats()
@@ -48,11 +49,15 @@ export default function App() {
         onToggleTheme={() => setDark((d) => !d)}
         onOpenPalette={() => setPaletteOpen(true)}
       />
-      <CommandPalette
-        open={paletteOpen}
-        onClose={() => setPaletteOpen(false)}
-        onToggleTheme={() => setDark((d) => !d)}
-      />
+      {paletteOpen && (
+        <Suspense fallback={null}>
+          <CommandPalette
+            open={paletteOpen}
+            onClose={() => setPaletteOpen(false)}
+            onToggleTheme={() => setDark((d) => !d)}
+          />
+        </Suspense>
+      )}
       <main>
         <Hero cf={cf} lc={lc} />
         <Reveal>
