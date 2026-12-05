@@ -1,142 +1,7 @@
-import { useCallback, useEffect, useState } from 'react'
-import {
-  Code2,
-  ExternalLink,
-  RefreshCw,
-  Terminal,
-  TrendingUp,
-} from 'lucide-react'
+import { Code2, ExternalLink, RefreshCw, Terminal } from 'lucide-react'
 import { PROFILE } from '../data/portfolio'
 
-const FALLBACK_CF = {
-  rating: 1253,
-  maxRating: 1253,
-  rank: 'pupil',
-  solvedCount: null,
-  contests: [],
-  live: false,
-}
-
-const FALLBACK_LC = {
-  totalSolved: 533,
-  easySolved: 206,
-  mediumSolved: 297,
-  hardSolved: 30,
-  ranking: null,
-  contestRating: 1878,
-  contestAttend: 22,
-  contestTopPct: null,
-  live: false,
-}
-
-export default function LiveCodingStats() {
-  const [cf, setCf] = useState(FALLBACK_CF)
-  const [lc, setLc] = useState(FALLBACK_LC)
-  const [loading, setLoading] = useState(true)
-
-  const fetchStats = useCallback(async () => {
-    setLoading(true)
-    const cfHandle = PROFILE.handles.codeforces
-    const lcHandle = PROFILE.handles.leetcode
-
-    const cfPromise = (async () => {
-      try {
-        const [infoRes, ratingRes, statusRes] = await Promise.all([
-          fetch(`https://codeforces.com/api/user.info?handles=${cfHandle}`),
-          fetch(`https://codeforces.com/api/user.rating?handle=${cfHandle}`),
-          fetch(
-            `https://codeforces.com/api/user.status?handle=${cfHandle}&from=1&count=1000`
-          ),
-        ])
-
-        const infoJson = await infoRes.json()
-        const ratingJson = await ratingRes.json()
-        const statusJson = await statusRes.json()
-
-        const user = infoJson.status === 'OK' ? infoJson.result[0] : null
-        const contests =
-          ratingJson.status === 'OK' ? ratingJson.result.slice(-10) : []
-
-        let solvedCount = null
-        if (statusJson.status === 'OK') {
-          const solved = new Set()
-          for (const sub of statusJson.result) {
-            if (sub.verdict === 'OK' && sub.problem) {
-              solved.add(`${sub.problem.contestId ?? 'x'}-${sub.problem.index}`)
-            }
-          }
-          solvedCount = solved.size
-        }
-
-        if (user) {
-          setCf({
-            rating: user.rating ?? FALLBACK_CF.rating,
-            maxRating: user.maxRating ?? FALLBACK_CF.maxRating,
-            rank: user.rank ?? FALLBACK_CF.rank,
-            solvedCount,
-            contests,
-            live: true,
-          })
-        }
-      } catch {
-        // Keep fallback values
-      }
-    })()
-
-    const lcPromise = (async () => {
-      try {
-        const [statsRes, contestRes] = await Promise.allSettled([
-          fetch(`https://leetcode-api-faisalshohag.vercel.app/${lcHandle}`),
-          fetch(`https://alfa-leetcode-api.onrender.com/${lcHandle}/contest`),
-        ])
-
-        let next = { ...FALLBACK_LC }
-        let anyLive = false
-
-        if (statsRes.status === 'fulfilled' && statsRes.value.ok) {
-          const data = await statsRes.value.json()
-          if (typeof data.totalSolved === 'number') {
-            anyLive = true
-            next = {
-              ...next,
-              totalSolved: data.totalSolved,
-              easySolved: data.easySolved ?? next.easySolved,
-              mediumSolved: data.mediumSolved ?? next.mediumSolved,
-              hardSolved: data.hardSolved ?? next.hardSolved,
-              ranking: data.ranking ?? next.ranking,
-            }
-          }
-        }
-
-        if (contestRes.status === 'fulfilled' && contestRes.value.ok) {
-          const cData = await contestRes.value.json()
-          if (typeof cData.contestRating === 'number') {
-            anyLive = true
-            next.contestRating = Math.round(cData.contestRating)
-            next.contestAttend = cData.contestAttend ?? next.contestAttend
-            next.contestTopPct =
-              typeof cData.contestTopPercentage === 'number'
-                ? cData.contestTopPercentage
-                : null
-          }
-        }
-
-        setLc({ ...next, live: anyLive })
-      } catch {
-        // Keep fallback values
-      }
-    })()
-
-    await Promise.allSettled([cfPromise, lcPromise])
-    setLoading(false)
-  }, [])
-
-  useEffect(() => {
-    fetchStats()
-  }, [fetchStats])
-
-  const recentCf = [...cf.contests].reverse().slice(0, 4)
-
+export default function LiveCodingStats({ cf, lc, loading, onRefresh }) {
   return (
     <section
       id="live-stats"
@@ -154,7 +19,7 @@ export default function LiveCodingStats() {
 
         <button
           type="button"
-          onClick={fetchStats}
+          onClick={onRefresh}
           disabled={loading}
           className="inline-flex w-fit items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-xs transition hover:border-emerald-500/50 hover:text-emerald-600 disabled:opacity-60 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200"
         >
@@ -214,57 +79,47 @@ export default function LiveCodingStats() {
               </div>
               <div className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-3.5 dark:border-slate-800 dark:bg-slate-950/60">
                 <p className="text-xs text-slate-500 dark:text-slate-400">
-                  Rating Trend
+                  Contests &amp; Last Δ
                 </p>
-                <div className="mt-1">
-                  <RatingSparkline contests={cf.contests} />
-                </div>
+                <p className="mt-0.5 flex items-center gap-2 font-mono text-xl font-bold text-slate-900 dark:text-white">
+                  <span>{cf.contestsCount || '—'}</span>
+                  {cf.lastDelta !== null && (
+                    <span
+                      className={`rounded-md px-1.5 py-0.5 text-xs font-semibold ${
+                        cf.lastDelta >= 0
+                          ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
+                          : 'bg-rose-500/15 text-rose-600 dark:text-rose-400'
+                      }`}
+                    >
+                      {cf.lastDelta >= 0 ? `+${cf.lastDelta}` : cf.lastDelta}
+                    </span>
+                  )}
+                </p>
               </div>
             </div>
 
-            <div className="mt-5">
-              <p className="mb-2.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                <TrendingUp className="h-3.5 w-3.5 text-emerald-500" />
-                Recent Rating Changes
-              </p>
-              {recentCf.length > 0 ? (
-                <ul className="space-y-2">
-                  {recentCf.map((c) => {
-                    const delta = c.newRating - c.oldRating
-                    const positive = delta >= 0
-                    return (
-                      <li
-                        key={c.contestId}
-                        className="flex items-center justify-between gap-3 rounded-xl border border-slate-100 bg-slate-50/60 px-3 py-2 text-xs dark:border-slate-800 dark:bg-slate-950/50"
-                      >
-                        <div className="min-w-0">
-                          <p className="truncate font-medium text-slate-800 dark:text-slate-200">
-                            {c.contestName}
-                          </p>
-                          <p className="font-mono text-[11px] text-slate-500 dark:text-slate-400">
-                            Rank #{c.rank} · {c.oldRating} → {c.newRating}
-                          </p>
-                        </div>
-                        <span
-                          className={`shrink-0 rounded-md px-2 py-0.5 font-mono text-xs font-semibold ${
-                            positive
-                              ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
-                              : 'bg-rose-500/15 text-rose-600 dark:text-rose-400'
-                          }`}
-                        >
-                          {positive ? `+${delta}` : delta}
-                        </span>
-                      </li>
-                    )
-                  })}
-                </ul>
-              ) : (
-                <p className="text-xs text-slate-500 dark:text-slate-400">
-                  Loading recent Codeforces contests...
+            <div className="mt-5 rounded-xl border border-slate-200/80 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-950/60">
+              <div className="mb-3 flex items-center justify-between">
+                <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                  Rating Trend (Last 10 Contests)
                 </p>
-              )}
+                <span className="font-mono text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+                  Peak {cf.maxRating}
+                </span>
+              </div>
+              <RatingSparkline contests={cf.contests} />
             </div>
           </div>
+
+          <a
+            href={PROFILE.links.codeforces}
+            target="_blank"
+            rel="noreferrer"
+            className="mt-5 inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-xs font-semibold text-slate-700 transition hover:border-cyan-500/50 hover:text-cyan-600 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-300 dark:hover:text-cyan-400"
+          >
+            View Codeforces Profile
+            <ExternalLink className="h-3.5 w-3.5" />
+          </a>
         </div>
 
         {/* LeetCode Card */}
@@ -300,7 +155,9 @@ export default function LiveCodingStats() {
                 </p>
                 <p className="font-mono text-[11px] text-amber-600 dark:text-amber-400">
                   {lc.contestAttend} contests
-                  {lc.contestTopPct ? ` · Top ${lc.contestTopPct.toFixed(1)}%` : ''}
+                  {lc.contestTopPct
+                    ? ` · Top ${lc.contestTopPct.toFixed(1)}%`
+                    : ''}
                 </p>
               </div>
             </div>
@@ -395,15 +252,17 @@ function StatusBadge({ live }) {
 function RatingSparkline({ contests }) {
   if (!contests || contests.length < 2) {
     return (
-      <span className="font-mono text-xs text-slate-400">10-contest graph</span>
+      <div className="flex h-12 items-center font-mono text-xs text-slate-400">
+        Loading rating trend...
+      </div>
     )
   }
 
   const ratings = contests.map((c) => c.newRating)
   const min = Math.min(...ratings) - 20
   const max = Math.max(...ratings) + 20
-  const width = 140
-  const height = 28
+  const width = 260
+  const height = 48
 
   const points = ratings
     .map((r, i) => {
@@ -416,13 +275,13 @@ function RatingSparkline({ contests }) {
   return (
     <svg
       viewBox={`0 0 ${width} ${height}`}
-      className="h-7 w-full overflow-visible"
+      className="h-12 w-full overflow-visible"
       aria-label="Codeforces rating sparkline"
     >
       <polyline
         fill="none"
-        stroke="#10b981"
-        strokeWidth="2"
+        stroke="#06b6d4"
+        strokeWidth="2.5"
         strokeLinecap="round"
         strokeLinejoin="round"
         points={points}

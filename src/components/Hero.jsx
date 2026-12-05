@@ -3,8 +3,20 @@ import { ArrowRight, Code2, Mail, Terminal } from 'lucide-react'
 import { GithubIcon, LinkedinIcon } from './Icons'
 import { PROFILE } from '../data/portfolio'
 
-export default function Hero() {
+export default function Hero({ cf, lc }) {
   const [imgError, setImgError] = useState(false)
+
+  const totalDsa =
+    lc && cf
+      ? `${lc.totalSolved + (cf.solvedCount ?? 0)}${cf.solvedCount ? '' : '+'}`
+      : '500+'
+
+  const heroStats = [
+    { label: 'DSA Problems', value: totalDsa },
+    { label: 'LeetCode Peak', value: lc ? `${lc.contestRating}` : '1800+' },
+    { label: 'Codeforces Peak', value: cf ? `${cf.maxRating}` : '1200+' },
+    { label: 'IIT Patna CPI', value: '8.02' },
+  ]
 
   return (
     <section
@@ -104,7 +116,7 @@ export default function Hero() {
             </div>
 
             <div className="mt-5 grid grid-cols-2 gap-3">
-              {PROFILE.stats.map((stat) => (
+              {heroStats.map((stat) => (
                 <div
                   key={stat.label}
                   className="rounded-xl border border-slate-200/80 bg-slate-50/80 p-3 dark:border-slate-800 dark:bg-slate-950/60"

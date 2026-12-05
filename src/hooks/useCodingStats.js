@@ -1,0 +1,139 @@
+import { useCallback, useEffect, useState } from 'react'
+import { PROFILE } from '../data/portfolio'
+
+export const FALLBACK_CF = {
+  rating: 1253,
+  maxRating: 1253,
+  rank: 'pupil',
+  solvedCount: null,
+  contestsCount: 0,
+  lastDelta: null,
+  contests: [],
+  live: false,
+}
+
+export const FALLBACK_LC = {
+  totalSolved: 533,
+  easySolved: 206,
+  mediumSolved: 297,
+  hardSolved: 30,
+  ranking: null,
+  contestRating: 1878,
+  contestAttend: 22,
+  contestTopPct: null,
+  live: false,
+}
+
+export function useCodingStats() {
+  const [cf, setCf] = useState(FALLBACK_CF)
+  const [lc, setLc] = useState(FALLBACK_LC)
+  const [loading, setLoading] = useState(true)
+
+  const refresh = useCallback(async () => {
+    setLoading(true)
+    const cfHandle = PROFILE.handles.codeforces
+    const lcHandle = PROFILE.handles.leetcode
+
+    const cfPromise = (async () => {
+      try {
+        const [infoRes, ratingRes, statusRes] = await Promise.all([
+          fetch(`https://codeforces.com/api/user.info?handles=${cfHandle}`),
+          fetch(`https://codeforces.com/api/user.rating?handle=${cfHandle}`),
+          fetch(
+            `https://codeforces.com/api/user.status?handle=${cfHandle}&from=1&count=1000`
+          ),
+        ])
+
+        const infoJson = await infoRes.json()
+        const ratingJson = await ratingRes.json()
+        const statusJson = await statusRes.json()
+
+        const user = infoJson.status === 'OK' ? infoJson.result[0] : null
+        const allContests =
+          ratingJson.status === 'OK' ? ratingJson.result : []
+        const contests = allContests.slice(-10)
+        const latest = allContests[allContests.length - 1]
+        const lastDelta = latest ? latest.newRating - latest.oldRating : null
+
+        let solvedCount = null
+        if (statusJson.status === 'OK') {
+          const solved = new Set()
+          for (const sub of statusJson.result) {
+            if (sub.verdict === 'OK' && sub.problem) {
+              solved.add(`${sub.problem.contestId ?? 'x'}-${sub.problem.index}`)
+            }
+          }
+          solvedCount = solved.size
+        }
+
+        if (user) {
+          setCf({
+            rating: user.rating ?? FALLBACK_CF.rating,
+            maxRating: user.maxRating ?? FALLBACK_CF.maxRating,
+            rank: user.rank ?? FALLBACK_CF.rank,
+            solvedCount,
+            contestsCount: allContests.length,
+            lastDelta,
+            contests,
+            live: true,
+          })
+        }
+      } catch {
+        // Keep fallback values
+      }
+    })()
+
+    const lcPromise = (async () => {
+      try {
+        const [statsRes, contestRes] = await Promise.allSettled([
+          fetch(`https://leetcode-api-faisalshohag.vercel.app/${lcHandle}`),
+          fetch(`https://alfa-leetcode-api.onrender.com/${lcHandle}/contest`),
+        ])
+
+        let next = { ...FALLBACK_LC }
+        let anyLive = false
+
+        if (statsRes.status === 'fulfilled' && statsRes.value.ok) {
+          const data = await statsRes.value.json()
+          if (typeof data.totalSolved === 'number') {
+            anyLive = true
+            next = {
+              ...next,
+              totalSolved: data.totalSolved,
+              easySolved: data.easySolved ?? next.easySolved,
+              mediumSolved: data.mediumSolved ?? next.mediumSolved,
+              hardSolved: data.hardSolved ?? next.hardSolved,
+              ranking: data.ranking ?? next.ranking,
+            }
+          }
+        }
+
+        if (contestRes.status === 'fulfilled' && contestRes.value.ok) {
+          const cData = await contestRes.value.json()
+          if (typeof cData.contestRating === 'number') {
+            anyLive = true
+            next.contestRating = Math.round(cData.contestRating)
+            next.contestAttend = cData.contestAttend ?? next.contestAttend
+            next.contestTopPct =
+              typeof cData.contestTopPercentage === 'number'
+                ? cData.contestTopPercentage
+                : null
+          }
+        }
+
+        setLc({ ...next, live: anyLive })
+      } catch {
+        // Keep fallback values
+      }
+    })()
+
+    await Promise.allSettled([cfPromise, lcPromise])
+    setLoading(false)
+  }, [])
+
+  useEffect(() => {
+    refresh()
+  }, [refresh])
+
+  return { cf, lc, loading, refresh }
+}

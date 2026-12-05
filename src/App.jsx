@@ -7,8 +7,10 @@ import Skills from './components/Skills'
 import Background from './components/Background'
 import Contact from './components/Contact'
 import { PROFILE } from './data/portfolio'
+import { useCodingStats } from './hooks/useCodingStats'
 
 export default function App() {
+  const { cf, lc, loading, refresh } = useCodingStats()
   const [dark, setDark] = useState(() => {
     const saved = localStorage.getItem('theme')
     return saved ? saved === 'dark' : true
@@ -29,10 +31,15 @@ export default function App() {
     <div className="min-h-screen bg-slate-50 text-slate-900 dark:bg-[#0b0f17] dark:text-slate-100">
       <Navbar dark={dark} onToggleTheme={() => setDark((d) => !d)} />
       <main>
-        <Hero />
+        <Hero cf={cf} lc={lc} />
         <Projects />
         <Skills />
-        <LiveCodingStats />
+        <LiveCodingStats
+          cf={cf}
+          lc={lc}
+          loading={loading}
+          onRefresh={refresh}
+        />
         <Background />
         <Contact />
       </main>
