@@ -10,7 +10,7 @@ export const PROFILE = {
   avatar: './images/profile.jpg',
   links: {
     github: 'https://github.com/Aniket-8314',
-    linkedin: 'https://www.linkedin.com/in/aniket-kumar',
+    linkedin: 'https://www.linkedin.com/in/aniket-kumar-a0a30026b',
     leetcode: 'https://leetcode.com/u/Aniket-247/',
     codeforces: 'https://codeforces.com/profile/Aniket8314',
   },
@@ -52,7 +52,7 @@ export const PROJECTS = [
       'Docker',
     ],
     githubUrl: 'https://github.com/Aniket-8314/CareerPilot-Ai',
-    demoUrl: '',
+    demoUrl: 'https://careerpilot-frontend-c0qj.onrender.com/',
   },
   {
     id: 'civiclens',
@@ -105,19 +105,88 @@ export const PROJECTS = [
     githubUrl: 'https://github.com/Aniket-8314/CloudShield',
     demoUrl: '',
   },
+  {
+    id: 'road-damage-detection',
+    title: 'Road Damage Detection',
+    subtitle: 'End-to-End Computer Vision & GIS System',
+    category: 'Computer Vision',
+    featured: true,
+    summary:
+      'Automated road damage detection and GPS-tagged reporting system combining a custom-trained YOLOv8 model with FastAPI inference APIs and an interactive Streamlit dashboard.',
+    highlights: [
+      'Trained a custom YOLOv8 model achieving 60.5% mAP@0.5 for automated road damage detection.',
+      'Built image/video inference APIs with FastAPI and OpenCV backed by PostgreSQL schemas for GPS-tagged reports.',
+      'Deployed an interactive Streamlit analytics & map dashboard across Render, Hugging Face, and Streamlit Cloud.',
+    ],
+    tech: ['Python', 'YOLOv8', 'FastAPI', 'PostgreSQL', 'Streamlit', 'OpenCV'],
+    githubUrl: 'https://github.com/Aniket-8314/Road-damage-detector',
+    demoUrl: '',
+  },
+  {
+    id: 'hyperspectral-polymer-cnn',
+    title: 'Hyperspectral Polymer CNN',
+    subtitle: 'PCA + Deep Learning Material Classification',
+    category: 'Computer Vision',
+    featured: false,
+    summary:
+      'CNN-based classification pipeline identifying four polymer materials (HDPE, PET, PP, PS) from 200 hyperspectral images across 168 spectral bands.',
+    highlights: [
+      'Applied PCA-based spectral band selection to distill 168 bands into 10 informative bands.',
+      'Designed a 3-block CNN with batch normalization and dropout in MATLAB Deep Learning Toolbox.',
+      'Conducted 7 controlled experiments, achieving 100% accuracy on a held-out test set of 30 images.',
+    ],
+    tech: ['MATLAB', 'CNN', 'PCA', 'Deep Learning Toolbox'],
+    githubUrl:
+      'https://github.com/Aniket-8314/CNN-Hyperspectral-Polymer-Classification',
+    demoUrl: '',
+  },
+  {
+    id: 'droplet-dynamics',
+    title: 'Droplet Dynamics Analysis',
+    subtitle: 'High-Speed Video Segmentation & Tracking',
+    category: 'Computer Vision',
+    featured: false,
+    summary:
+      'Automated image processing pipeline to detect, segment, and track droplet dynamics from high-speed video sequences.',
+    highlights: [
+      'Implemented thresholding and morphological segmentation with image calibration for area, diameter, centroid, and volume extraction.',
+      'Built frame-wise trajectory tracking and automated bounce detection using Savitzky-Golay smoothing and local minima detection.',
+    ],
+    tech: ['MATLAB', 'Image Processing Toolbox'],
+    githubUrl: 'https://github.com/Aniket-8314/Droplet-Dynamics-Analysis',
+    demoUrl: '',
+  },
+  {
+    id: 'sentiment-text-generator',
+    title: 'Sentiment Text Generator',
+    subtitle: 'Sentiment-Controlled GPT-2 Generation',
+    category: 'AI / ML',
+    featured: false,
+    summary:
+      'Web application for sentiment-controlled text generation powered by GPT-2, Hugging Face Transformers, and Flask APIs.',
+    highlights: [
+      'Developed Flask APIs supporting prompt customization and real-time text generation.',
+      'Improved output sentiment consistency using TextBlob-based sentiment validation.',
+    ],
+    tech: ['Python', 'Flask', 'GPT-2', 'Transformers', 'TextBlob'],
+    githubUrl:
+      'https://github.com/Aniket-8314/AI-Text-Generator-Based-on-Sentiments',
+    demoUrl: '',
+  },
 ];
 
 export const SKILL_GROUPS = [
   {
-    title: 'AI & Machine Learning',
+    title: 'AI & Computer Vision',
     items: [
       'PyTorch',
+      'TensorFlow',
       'Scikit-learn',
-      'NLP',
-      'Sentence Transformers',
-      'LLMs (Tool Calling)',
-      'Embeddings',
-      'RAG',
+      'YOLOv8',
+      'OpenCV',
+      'CNNs',
+      'Transformers',
+      'LLMs & RAG',
     ],
   },
   {
@@ -128,6 +197,8 @@ export const SKILL_GROUPS = [
       'PostgreSQL',
       'pgvector',
       'SQLAlchemy',
+      'Supabase',
+      'Alembic',
       'Redis',
       'JWT',
       'REST APIs',
@@ -135,11 +206,11 @@ export const SKILL_GROUPS = [
   },
   {
     title: 'Languages',
-    items: ['C++', 'Python', 'SQL', 'JavaScript'],
+    items: ['C++', 'Python', 'SQL', 'JavaScript', 'MATLAB'],
   },
   {
-    title: 'Frontend',
-    items: ['React', 'Tailwind CSS', 'HTML5', 'CSS3'],
+    title: 'Frontend & UI',
+    items: ['React', 'Tailwind CSS', 'Streamlit', 'HTML5', 'CSS3'],
   },
   {
     title: 'Core CS',
