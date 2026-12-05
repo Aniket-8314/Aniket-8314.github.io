@@ -20,7 +20,7 @@ export const PROFILE = {
     codeforces: 'Aniket8314',
   },
   resumeUrl: './Aniket_Kumar_Resume.pdf',
-  web3formsKey: '', // Optional: paste your free https://web3forms.com access key here
+  web3formsKey: '093af2cf-cf5e-45a6-97df-4a43cd6179a1',
   stats: [
     { label: 'DSA Problems', value: '500+' },
     { label: 'LeetCode Peak', value: '1800+' },
