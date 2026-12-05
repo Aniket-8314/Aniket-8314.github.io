@@ -21,18 +21,27 @@ export const FALLBACK_LC = {
   contestRating: 1878,
   contestAttend: 22,
   contestTopPct: null,
+  contests: [],
+  live: false,
+}
+
+export const FALLBACK_GH = {
+  publicRepos: 22,
+  followers: null,
   live: false,
 }
 
 export function useCodingStats() {
   const [cf, setCf] = useState(FALLBACK_CF)
   const [lc, setLc] = useState(FALLBACK_LC)
+  const [gh, setGh] = useState(FALLBACK_GH)
   const [loading, setLoading] = useState(true)
 
   const refresh = useCallback(async () => {
     setLoading(true)
     const cfHandle = PROFILE.handles.codeforces
     const lcHandle = PROFILE.handles.leetcode
+    const ghHandle = PROFILE.handles.github
 
     const cfPromise = (async () => {
       try {
@@ -40,7 +49,7 @@ export function useCodingStats() {
           fetch(`https://codeforces.com/api/user.info?handles=${cfHandle}`),
           fetch(`https://codeforces.com/api/user.rating?handle=${cfHandle}`),
           fetch(
-            `https://codeforces.com/api/user.status?handle=${cfHandle}&from=1&count=1000`
+            `https://codeforces.com/api/user.status?handle=${cfHandle}&from=1&count=5000`
           ),
         ])
 
@@ -51,7 +60,9 @@ export function useCodingStats() {
         const user = infoJson.status === 'OK' ? infoJson.result[0] : null
         const allContests =
           ratingJson.status === 'OK' ? ratingJson.result : []
-        const contests = allContests.slice(-10)
+        const contests = allContests.slice(-10).map((c) => ({
+          rating: c.newRating,
+        }))
         const latest = allContests[allContests.length - 1]
         const lastDelta = latest ? latest.newRating - latest.oldRating : null
 
@@ -112,12 +123,19 @@ export function useCodingStats() {
           const cData = await contestRes.value.json()
           if (typeof cData.contestRating === 'number') {
             anyLive = true
+            const attended = Array.isArray(cData.contestParticipation)
+              ? cData.contestParticipation
+                  .filter((p) => p.attended && typeof p.rating === 'number')
+                  .slice(-10)
+                  .map((p) => ({ rating: Math.round(p.rating) }))
+              : []
             next.contestRating = Math.round(cData.contestRating)
             next.contestAttend = cData.contestAttend ?? next.contestAttend
             next.contestTopPct =
               typeof cData.contestTopPercentage === 'number'
                 ? cData.contestTopPercentage
                 : null
+            next.contests = attended
           }
         }
 
@@ -127,7 +145,24 @@ export function useCodingStats() {
       }
     })()
 
-    await Promise.allSettled([cfPromise, lcPromise])
+    const ghPromise = (async () => {
+      try {
+        const res = await fetch(`https://api.github.com/users/${ghHandle}`)
+        if (!res.ok) return
+        const data = await res.json()
+        if (typeof data.public_repos === 'number') {
+          setGh({
+            publicRepos: data.public_repos,
+            followers: data.followers ?? null,
+            live: true,
+          })
+        }
+      } catch {
+        // Keep fallback values
+      }
+    })()
+
+    await Promise.allSettled([cfPromise, lcPromise, ghPromise])
     setLoading(false)
   }, [])
 
@@ -135,5 +170,5 @@ export function useCodingStats() {
     refresh()
   }, [refresh])
 
-  return { cf, lc, loading, refresh }
+  return { cf, lc, gh, loading, refresh }
 }

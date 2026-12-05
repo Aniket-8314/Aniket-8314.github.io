@@ -6,11 +6,12 @@ import LiveCodingStats from './components/LiveCodingStats'
 import Skills from './components/Skills'
 import Background from './components/Background'
 import Contact from './components/Contact'
+import Reveal from './components/Reveal'
 import { PROFILE } from './data/portfolio'
 import { useCodingStats } from './hooks/useCodingStats'
 
 export default function App() {
-  const { cf, lc, loading, refresh } = useCodingStats()
+  const { cf, lc, gh, loading, refresh } = useCodingStats()
   const [dark, setDark] = useState(() => {
     const saved = localStorage.getItem('theme')
     return saved ? saved === 'dark' : true
@@ -32,16 +33,27 @@ export default function App() {
       <Navbar dark={dark} onToggleTheme={() => setDark((d) => !d)} />
       <main>
         <Hero cf={cf} lc={lc} />
-        <Projects />
-        <Skills />
-        <LiveCodingStats
-          cf={cf}
-          lc={lc}
-          loading={loading}
-          onRefresh={refresh}
-        />
-        <Background />
-        <Contact />
+        <Reveal>
+          <Projects />
+        </Reveal>
+        <Reveal>
+          <Skills />
+        </Reveal>
+        <Reveal>
+          <LiveCodingStats
+            cf={cf}
+            lc={lc}
+            gh={gh}
+            loading={loading}
+            onRefresh={refresh}
+          />
+        </Reveal>
+        <Reveal>
+          <Background />
+        </Reveal>
+        <Reveal>
+          <Contact />
+        </Reveal>
       </main>
       <footer className="border-t border-slate-200/70 py-6 text-center text-xs text-slate-500 dark:border-slate-800/70 dark:text-slate-400">
         <p>

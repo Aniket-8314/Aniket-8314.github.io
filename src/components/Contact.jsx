@@ -1,10 +1,11 @@
 import { useState } from 'react'
-import { Check, Copy, Mail, Send } from 'lucide-react'
-import { GithubIcon, LinkedinIcon } from './Icons'
+import { Check, CheckCircle2, Copy, Mail, Send } from 'lucide-react'
 import { PROFILE } from '../data/portfolio'
+import { GithubIcon, LinkedinIcon } from './Icons'
 
 export default function Contact() {
   const [copied, setCopied] = useState(false)
+  const [status, setStatus] = useState('idle') // idle | sending | sent | error
   const [form, setForm] = useState({ name: '', email: '', message: '' })
 
   const handleCopyEmail = async () => {
@@ -17,8 +18,36 @@ export default function Contact() {
     }
   }
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
+
+    if (PROFILE.web3formsKey) {
+      setStatus('sending')
+      try {
+        const res = await fetch('https://api.web3forms.com/submit', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            access_key: PROFILE.web3formsKey,
+            name: form.name,
+            email: form.email,
+            message: form.message,
+            subject: `Portfolio Inquiry from ${form.name}`,
+          }),
+        })
+        const data = await res.json()
+        if (data.success) {
+          setStatus('sent')
+          setForm({ name: '', email: '', message: '' })
+          return
+        }
+        setStatus('error')
+      } catch {
+        setStatus('error')
+      }
+      return
+    }
+
     const subject = encodeURIComponent(
       `Portfolio Inquiry from ${form.name || 'Visitor'}`
     )
@@ -26,6 +55,7 @@ export default function Contact() {
       `Name: ${form.name}\nEmail: ${form.email}\n\n${form.message}`
     )
     window.location.href = `mailto:${PROFILE.email}?subject=${subject}&body=${body}`
+    setStatus('sent')
   }
 
   return (
@@ -87,7 +117,7 @@ export default function Contact() {
 
           <form
             onSubmit={handleSubmit}
-            className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900/70 lg:col-span-7"
+            className="card-surface p-6 lg:col-span-7"
           >
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
@@ -132,13 +162,30 @@ export default function Contact() {
               />
             </div>
 
-            <button
-              type="submit"
-              className="mt-5 inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-500"
-            >
-              <Send className="h-4 w-4" />
-              Send Message
-            </button>
+            <div className="mt-5 flex flex-wrap items-center gap-4">
+              <button
+                type="submit"
+                disabled={status === 'sending'}
+                className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-500 disabled:opacity-60"
+              >
+                <Send className="h-4 w-4" />
+                {status === 'sending' ? 'Sending...' : 'Send Message'}
+              </button>
+
+              {status === 'sent' && (
+                <span className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-600 dark:text-emerald-400">
+                  <CheckCircle2 className="h-4 w-4" />
+                  {PROFILE.web3formsKey
+                    ? 'Message sent! Thanks for reaching out.'
+                    : 'Opening your email client...'}
+                </span>
+              )}
+              {status === 'error' && (
+                <span className="text-xs font-medium text-rose-500">
+                  Could not send directly. Please email {PROFILE.email}.
+                </span>
+              )}
+            </div>
           </form>
         </div>
       </div>

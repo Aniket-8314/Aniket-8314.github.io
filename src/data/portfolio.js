@@ -15,9 +15,12 @@ export const PROFILE = {
     codeforces: 'https://codeforces.com/profile/Aniket8314',
   },
   handles: {
+    github: 'Aniket-8314',
     leetcode: 'Aniket-247',
     codeforces: 'Aniket8314',
   },
+  resumeUrl: './Aniket_Kumar_Resume.pdf',
+  web3formsKey: '', // Optional: paste your free https://web3forms.com access key here
   stats: [
     { label: 'DSA Problems', value: '500+' },
     { label: 'LeetCode Peak', value: '1800+' },

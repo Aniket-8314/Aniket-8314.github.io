@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ArrowRight, Code2, Mail, Terminal } from 'lucide-react'
+import { ArrowRight, Code2, FileText, Mail, Terminal } from 'lucide-react'
 import { GithubIcon, LinkedinIcon } from './Icons'
 import { PROFILE } from '../data/portfolio'
 
@@ -58,6 +58,15 @@ export default function Hero({ cf, lc }) {
             >
               Explore Projects
               <ArrowRight className="h-4 w-4" />
+            </a>
+            <a
+              href={PROFILE.resumeUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-800 transition hover:border-emerald-500/60 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+            >
+              <FileText className="h-4 w-4 text-emerald-500" />
+              Resume
             </a>
             <a
               href="#contact"
