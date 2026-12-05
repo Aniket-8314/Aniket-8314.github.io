@@ -3,6 +3,7 @@ import { Menu, Moon, Sun, X } from 'lucide-react'
 
 const NAV_ITEMS = [
   { label: 'Projects', href: '#projects' },
+  { label: 'Live Stats', href: '#live-stats' },
   { label: 'Skills', href: '#skills' },
   { label: 'Background', href: '#background' },
   { label: 'Contact', href: '#contact' },

@@ -14,6 +14,10 @@ export const PROFILE = {
     leetcode: 'https://leetcode.com/u/Aniket-247/',
     codeforces: 'https://codeforces.com/profile/Aniket8314',
   },
+  handles: {
+    leetcode: 'Aniket-247',
+    codeforces: 'Aniket8314',
+  },
   stats: [
     { label: 'DSA Problems', value: '500+' },
     { label: 'LeetCode Peak', value: '1800+' },
@@ -47,8 +51,7 @@ export const PROJECTS = [
       'Tailwind CSS',
       'Docker',
     ],
-    // Replace with the exact repo/demo URLs when ready
-    githubUrl: 'https://github.com/Aniket-8314?tab=repositories',
+    githubUrl: 'https://github.com/Aniket-8314/CareerPilot-Ai',
     demoUrl: '',
   },
   {
@@ -73,8 +76,8 @@ export const PROJECTS = [
       'SQLAlchemy',
       'Leaflet',
     ],
-    githubUrl: 'https://github.com/Aniket-8314?tab=repositories',
-    demoUrl: '',
+    githubUrl: 'https://github.com/Aniket-8314/CivicLens',
+    demoUrl: 'https://civiclens-mu-three.vercel.app',
   },
   {
     id: 'cloudshield',
@@ -99,7 +102,7 @@ export const PROJECTS = [
       'SQLAlchemy',
       'HTTPX',
     ],
-    githubUrl: 'https://github.com/Aniket-8314?tab=repositories',
+    githubUrl: 'https://github.com/Aniket-8314/CloudShield',
     demoUrl: '',
   },
 ];

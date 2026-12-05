@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import Navbar from './components/Navbar'
 import Hero from './components/Hero'
 import Projects from './components/Projects'
+import LiveCodingStats from './components/LiveCodingStats'
 import Skills from './components/Skills'
 import Background from './components/Background'
 import Contact from './components/Contact'
@@ -31,6 +32,7 @@ export default function App() {
         <Hero />
         <Projects />
         <Skills />
+        <LiveCodingStats />
         <Background />
         <Contact />
       </main>
