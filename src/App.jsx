@@ -7,11 +7,13 @@ import Skills from './components/Skills'
 import Background from './components/Background'
 import Contact from './components/Contact'
 import Reveal from './components/Reveal'
+import CommandPalette from './components/CommandPalette'
 import { PROFILE } from './data/portfolio'
 import { useCodingStats } from './hooks/useCodingStats'
 
 export default function App() {
   const { cf, lc, gh, loading, refresh } = useCodingStats()
+  const [paletteOpen, setPaletteOpen] = useState(false)
   const [dark, setDark] = useState(() => {
     const saved = localStorage.getItem('theme')
     return saved ? saved === 'dark' : true
@@ -28,9 +30,29 @@ export default function App() {
     }
   }, [dark])
 
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault()
+        setPaletteOpen((prev) => !prev)
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [])
+
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 dark:bg-[#0b0f17] dark:text-slate-100">
-      <Navbar dark={dark} onToggleTheme={() => setDark((d) => !d)} />
+    <div className="min-h-screen bg-slate-50 text-slate-900 dark:bg-[#060911] dark:text-slate-100">
+      <Navbar
+        dark={dark}
+        onToggleTheme={() => setDark((d) => !d)}
+        onOpenPalette={() => setPaletteOpen(true)}
+      />
+      <CommandPalette
+        open={paletteOpen}
+        onClose={() => setPaletteOpen(false)}
+        onToggleTheme={() => setDark((d) => !d)}
+      />
       <main>
         <Hero cf={cf} lc={lc} />
         <Reveal>
@@ -55,10 +77,10 @@ export default function App() {
           <Contact />
         </Reveal>
       </main>
-      <footer className="border-t border-slate-200/70 py-6 text-center text-xs text-slate-500 dark:border-slate-800/70 dark:text-slate-400">
+      <footer className="border-t border-slate-200/70 py-6 text-center font-mono text-xs text-slate-500 dark:border-slate-800/70 dark:text-slate-400">
         <p>
-          &copy; {new Date().getFullYear()} {PROFILE.name}. Built with React &amp;
-          Tailwind CSS.
+          &copy; {new Date().getFullYear()} {PROFILE.name} // Built with React
+          + Vite + Tailwind CSS
         </p>
       </footer>
     </div>

@@ -44,7 +44,7 @@ export default function Projects() {
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
           <p className="font-mono text-xs font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
-            Selected Work
+            01 // Selected Work
           </p>
           <h2 className="mt-1 text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
             Featured Projects

@@ -67,7 +67,7 @@ export default function Contact() {
         <div className="grid gap-10 lg:grid-cols-12">
           <div className="lg:col-span-5">
             <p className="font-mono text-xs font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
-              Let&apos;s Connect
+              05 // Establish Connection
             </p>
             <h2 className="mt-1 text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
               Get in Touch

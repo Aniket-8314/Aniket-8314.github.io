@@ -11,7 +11,7 @@ export default function LiveCodingStats({ cf, lc, gh, loading, onRefresh }) {
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
           <p className="font-mono text-xs font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
-            Competitive Programming
+            03 // Live Telemetry
           </p>
           <h2 className="mt-1 text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
             Live Ratings &amp; Problem Counts

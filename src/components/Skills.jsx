@@ -9,7 +9,7 @@ export default function Skills() {
       <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
         <div>
           <p className="font-mono text-xs font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
-            Tech Stack
+            02 // Tech Stack
           </p>
           <h2 className="mt-1 text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
             Skills &amp; Technologies
